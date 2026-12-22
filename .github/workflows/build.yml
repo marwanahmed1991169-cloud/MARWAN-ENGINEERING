@@ -29,6 +29,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir app
+          unzip -t MARWAN_ENGINEERING_Flutter_Starter.zip
           unzip -o MARWAN_ENGINEERING_Flutter_Starter.zip -d app
 
       - name: Generate Android project
@@ -37,14 +38,24 @@ jobs:
 
       - name: Install dependencies
         working-directory: app
-        run: flutter pub get
+        run: |
+          flutter clean
+          flutter pub get
 
       - name: Build APK
         working-directory: app
-        run: flutter build apk --debug
+        run: flutter build apk --release
+
+      - name: Verify APK
+        run: |
+          test -s app/build/app/outputs/flutter-apk/app-release.apk
+          unzip -t app/build/app/outputs/flutter-apk/app-release.apk
+          ls -lh app/build/app/outputs/flutter-apk/app-release.apk
+          sha256sum app/build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MARWAN-ENGINEERING-APK
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          name: MARWAN-ENGINEERING-RELEASE
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
