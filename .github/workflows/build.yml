@@ -1,0 +1,52 @@
+
+name: Build MARWAN ENGINEERING
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract source
+        run: |
+          unzip -t MARWAN_ENGINEERING_v0.10.0_SOURCE.zip
+          mkdir -p source
+          unzip -o MARWAN_ENGINEERING_v0.10.0_SOURCE.zip -d source
+
+      - name: Generate Android platform
+        working-directory: source/MARWAN_ENGINEERING_v0.10.0
+        run: flutter create . --platforms=android
+
+      - name: Install dependencies
+        working-directory: source/MARWAN_ENGINEERING_v0.10.0
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: source/MARWAN_ENGINEERING_v0.10.0
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MARWAN-ENGINEERING-v0.10.0
+          path: source/MARWAN_ENGINEERING_v0.10.0/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
